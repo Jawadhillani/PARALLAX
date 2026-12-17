@@ -1,5 +1,9 @@
 # PARALLAX | Jawad Hillani
 
+[**Real-camera study**](https://jawadhillani.github.io/PARALLAX/research/) · [Methods and reproducible training](research/README.md)
+
+A small PyTorch model predicts image position and depth from RGB frames. On an independent CMU Panoptic recording, it reduced matched-point depth error from 41.75 to 26.06 cm. Detection recall was 48.1%, and 3D assignment underperformed epipolar matching. The simulator and webcam below are separate experiments.
+
 **When does a calibration error change which heads get matched?**
 
 PARALLAX compares four ways to match simulated head positions across two cameras. A separate webcam demo estimates depth from frontal face width.

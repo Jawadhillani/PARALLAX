@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARALLAX · Real-camera study</title>
+<style>
+body{max-width:880px;margin:4% auto;padding:0 6%;background:#091119;color:#e8f4fc;font:17px/1.6 system-ui}a,b,small{color:#71e8cd}small{font:14px monospace}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.04em;line-height:1.04}p{color:#bdcfdd}section{border-top:1px solid #314356;padding:20px 0;margin-top:30px}h2{line-height:1.25}label{display:block;font:16px monospace}i{display:block;height:12px;background:#71e8cd;border-radius:4px;margin:8px 0 18px}i.alt{background:#7cafff}button{border:1px solid #586f85;border-radius:6px;color:white;background:#122231;padding:12px;cursor:pointer;margin:4px}button[aria-pressed=true]{background:#71e8cd;color:#091119}output{display:block;font-size:30px;margin:12px 0}
+</style>
+<a href="../">← Association lab</a> &nbsp; / &nbsp; <small>JAWAD HILLANI · REAL CAMERA STUDY</small>
+<h1>Does better depth make a better match?</h1>
+<p>A 31,280-parameter convolutional network predicted 2D nose positions and metric depth from individual camera frames. On a new recording, it reduced depth error by 38% against a constant. Matching people in 3D still lost to epipolar geometry.</p>
+<small>CMU PANOPTIC · 160906_PIZZA1 · 120 SYNCHRONIZED PAIRS</small>
+<section><h2>01 &nbsp; How many detections survived?</h2>
+<label>1,139 projected reference points</label><i class="alt" style="width:100%"></i>
+<label>548 matched within 12 pixels</label><i style="width:48.11%"></i>
+<p>591 misses and 767 unmatched predictions brought detection F1 to 0.447. The reference uses projected noses, including potentially occluded points. Each frame measures the same scene at a different instant.</p></section>
+<section><h2>02 &nbsp; Depth error on those 548 matches</h2>
+<label>Training median · 41.75 cm</label><i class="alt" style="width:83.5%"></i>
+<label>Learned depth · 26.06 cm</label><i style="width:52.12%"></i>
+<p>Mean absolute error on matched detections only. The constant predictor always returns 3.17 m. Both methods see the same subset.</p></section>
+<section><h2>03 &nbsp; Cross-camera correspondence</h2>
+<label>Epipolar · 105 correct of 510 links</label><i class="alt" style="width:20.59%"></i>
+<label>3D distance · 85 correct of 510 links</label><i style="width:16.67%"></i>
+<p>There were 568 reference correspondences. Including misses, F1 was 0.195 versus 0.158. Both algorithms paired as many detections as possible, even when one view had false positives.</p></section>
+<section><h2>04 &nbsp; Which error changes the assignment?</h2>
+<p>Keep only people detected correctly in both views, with at least two people per pair. Replace one model output at a time with the reference value. These are precomputed results for the same 82 correspondences.</p>
+<button aria-pressed="false" id="xy">Use reference pixels</button><button aria-pressed="false" id="z">Use reference depth</button>
+<output id="result">78 / 82 correct</output><i id="bar" style="width:95.12%"></i>
+<p>Replacing depth recovered four links. Replacing pixel positions alone recovered none. The filter uses reference identities, so this easier subset cannot estimate end-to-end performance.</p>
+<p>The next experiment should allow unmatched detections and evaluate how rejection changes precision and recall.</p>
+<a href="https://github.com/Jawadhillani/PARALLAX/tree/main/research">Methods and code ↗</a> · <a href="https://domedb.perception.cs.cmu.edu/">CMU Panoptic Studio ↗</a></section>
+<script>
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+ const correct=document.getElementById('z').getAttribute('aria-pressed')==='true'?82:78;
+ document.getElementById('result').textContent=correct+' / 82 correct';
+ document.getElementById('bar').style.width=correct/82*100+'%';
+};
+</script></html>

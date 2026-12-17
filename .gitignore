@@ -10,3 +10,7 @@ captures/
 *.mov
 *.jpg
 *.jpeg
+
+research/data/
+*.pt
+*.npz

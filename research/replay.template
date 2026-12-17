@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARALLAX · CMU replay</title>
+<style>
+body{background:#09111a;color:#ecf5fa;font:16px system-ui;max-width:1180px;margin:3% auto;padding:0 3%}
+small,b{color:#65dec7;font:14px monospace}section{display:flex;gap:2%;margin:1em 0}article{width:49%}img,canvas,input{width:100%;border-radius:8px;accent-color:#66ead3}button{background:#65dec7;padding:10px 24px;border:0;border-radius:6px;cursor:pointer}canvas{background:#101f2a;cursor:grab;touch-action:none}p{color:#b4c6cf}
+</style>
+<small>PARALLAX / PRIVATE RESEARCH REPLAY · CMU PANOPTIC 160906_PIZZA1</small>
+<h1>Where do the cameras disagree?</h1>
+<p>White rings mark projections of reference noses. Green crosses are matched predictions. Red crosses are unmatched. Labels show detection number and estimated depth.</p>
+<section><article>00_00<img id="left"></article><article>00_06<img id="right"></article></section>
+<button id="play">Play</button> <b id="stats"></b>
+<input type="range" min="0" max="119" value="65" id="time" aria-label="Frame">
+<p>Drag to rotate the 3D view. Blue points come from camera 00, gold from 06. Green lines link correct assignments and red lines show errors. Grid spacing is one metre.</p>
+<canvas id="world" width="1160" height="380"></canvas>
+<p>CMU Panoptic Studio · Research use only · Do not redistribute. Detection numbers restart each frame.</p>
+<script>
+const data=REPLAY_DATA;
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d');
+let yaw=.5,timer;
+function project([x,y,z]){
+ const a=Math.sin(yaw),b=Math.cos(yaw);
+ return [580+95*(b*x-a*z),290+95*(.47*(a*x+b*z)+.88*y)];
+}
+function line(a,b,color){
+ g.strokeStyle=color;g.beginPath();g.moveTo(...project(a));g.lineTo(...project(b));g.stroke();
+}
+function render(){
+ const idx=+$('time').value,[images,a,b,pairs]=data[idx];
+ ['left','right'].forEach((id,i)=>$(id).src='data:image/jpeg;base64,'+images[i]);
+ $('stats').textContent='HD frame '+(300+idx*5)+' · '+pairs.filter(p=>p[2]).length+' / '+pairs.length+' correct 3D links';
+ g.clearRect(0,0,c.width,c.height);g.lineWidth=1;
+ for(let i=-4;i<=4;i++){line([i,0,-4],[i,0,4],'#274254');line([-4,0,i],[4,0,i],'#274254')}
+ g.lineWidth=2;
+ for(const [i,j,ok] of pairs)line(a[i],b[j],ok?'#69ecc0':'#ff7169');
+ [a,b].forEach((pts,k)=>pts.forEach((v,i)=>{
+ const [x,y]=project(v);g.fillStyle=k?'#ffcd70':'#78baff';g.beginPath();g.arc(x,y,6,0,7);g.fill();
+ g.font='16px monospace';g.fillText(i+1,x+8,y-5);
+ }));
+}
+c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
+c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.01;render()}};
+$('time').oninput=render;
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>{$('time').value=(+$('time').value+1)%data.length;render()},167);$('play').textContent=timer?'Pause':'Play'};
+render();
+</script>

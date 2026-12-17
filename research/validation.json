@@ -1,0 +1,35 @@
+{
+  "date": "160422",
+  "checkpoint": "first.pt",
+  "threshold": 0.3,
+  "parameters": 31280,
+  "frames": 240,
+  "detection": {
+    "correct": 353,
+    "predicted": 581,
+    "reference": 582,
+    "precision": 0.6076,
+    "recall": 0.6065,
+    "f1": 0.6071
+  },
+  "depth_mae_m": 0.4079,
+  "constant_mae_m": 0.4753,
+  "train_median_m": 3.1688,
+  "mean_pixel_error": 5.991,
+  "epipolar": {
+    "correct": 115,
+    "predicted": 186,
+    "reference": 289,
+    "precision": 0.6183,
+    "recall": 0.3979,
+    "f1": 0.4842
+  },
+  "depth_3d": {
+    "correct": 60,
+    "predicted": 186,
+    "reference": 289,
+    "precision": 0.3226,
+    "recall": 0.2076,
+    "f1": 0.2526
+  }
+}
