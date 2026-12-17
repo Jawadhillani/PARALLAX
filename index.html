@@ -29,11 +29,11 @@
 <p>Parallel cameras · 1.2 m apart · 1,000 px focal length · 1 px image noise. All heads visible in both views. Noise weighting uses the simulated noise level.</p>
 </aside></section></div>
 <div id="live" hidden><small>02 / LOCAL WEBCAM</small><h1>How far is a frontal face?</h1>
-<p>OpenCV Haar baseline · Frames stay on this computer. The detector needs a frontal face and may miss profiles or occlusions.</p>
+<p>Frontal face baseline · Frames stay on this computer. The detector needs a frontal face and may miss profiles or occlusions.</p>
 <section><article><div class="row"><button id="start">Start camera</button><button id="stop">Stop</button><small id="status">OFFLINE</small></div>
-<video hidden muted playsinline></video><canvas id="feed" width="800" height="450"></canvas><p id="info"></p></article>
+<p id="info" role="status"></p><video hidden muted playsinline></video><canvas id="feed" width="800" height="450"></canvas></article>
 <aside><h3>One-point scale estimate</h3><p>Keep one face in view. Measure from the lens to your face, enter the depth and capture the scale. Keep zoom and camera fixed.</p>
 <label>Measured depth (m)<input id="meters" type="number" step=".1" value="1" min=".1"></label><br>
 <button id="cal">Capture scale</button><p id="scale"></p>
 <hr><p>Move to a new measured depth, update the field and record a test. Scale is specific to this face and camera.</p><button id="record">Record test</button><p id="memo"></p></aside></section></div>
-</main><script src="engine.js"></script><script src="app.js"></script></html>
+</main><script src="engine.js"></script><script src="app.js?v=2"></script></html>

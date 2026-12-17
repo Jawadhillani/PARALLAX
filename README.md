@@ -2,7 +2,7 @@
 
 **When does a calibration error change which heads get matched?**
 
-PARALLAX compares four ways to match simulated head positions across two cameras. A separate local webcam demo estimates depth from frontal face width.
+PARALLAX compares four ways to match simulated head positions across two cameras. A separate webcam demo estimates depth from frontal face width.
 
 **Quick demo** — Download the repository, extract it and open `index.html` in a browser. The association lab runs offline without dependencies. [View the 27 benchmark conditions](results.csv).
 
@@ -29,6 +29,10 @@ Run `node benchmark.js > results.csv` with Node 24. This checks assignment, perm
 - Hungarian assignment minimizes squared vertical residual, squared A-to-B reprojection error, squared Euclidean distance between lifted points, or a sum of normalized squared residuals in disparity, vertical position and log depth.
 - Noise weighting approximates residual variances using the known simulated noise. This favorable assumption needs testing with learned uncertainty. The optional pixel threshold applies only to the first two methods. No reassignment follows rejection.
 - Per-scene F1 = 2 × correct / (true pairs + accepted pairs). The bars use a fixed sample even as Next scene changes the example.
+
+## Webcam options
+
+[Open the live demo](https://jawadhillani.github.io/PARALLAX/), select **Camera baseline**, then **Start camera** and allow access. The browser downloads MediaPipe from jsDelivr and BlazeFace from Google. Frames stay in the browser. The Python version below uses OpenCV instead. Recalibrate when switching detectors because their box sizes differ.
 
 ## Start the local webcam demo
 

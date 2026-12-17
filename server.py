@@ -20,9 +20,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         files = {'/': ('index.html', 'text/html'), '/engine.js': ('engine.js','text/javascript'),
                  '/app.js': ('app.js','text/javascript'), '/results.csv': ('results.csv','text/csv')}
-        if self.path not in files:
+        if self.path.split('?')[0] not in files:
             return self.send_error(404)
-        name, kind = files[self.path]
+        name, kind = files[self.path.split('?')[0]]
         self.reply((ROOT / name).read_bytes(), kind+'; charset=utf-8')
 
     def do_POST(self):
