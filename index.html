@@ -2,6 +2,11 @@
 <title>Parallax · Vision lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a1016;color:#edf4fa;font:15px system-ui}main,header{max-width:1340px;margin:auto;padding:20px 4%}header,.row,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #263441}strong{letter-spacing:4px}strong i,output,a,b{color:#65ead1}strong i{font-size:24px}button,select,input{font:inherit;color:inherit;background:#182530;border:1px solid #32414e;border-radius:7px;padding:9px 14px;cursor:pointer}button.active,button:hover{background:#72eed3;color:#09241e}h1{font-size:clamp(25px,3vw,40px);letter-spacing:-1.4px;margin:6px 0}p,small{color:#a5b6c7;line-height:1.55}small,output,b{font:13px monospace}article,aside{background:#101a24;border:1px solid #273543;border-radius:14px;padding:20px;min-width:0}section{display:grid;grid-template-columns:2.45fr 1fr;gap:18px;margin:18px 0}h3{margin:0 0 16px;font-weight:550}canvas{width:100%;display:block;border-radius:9px;background:#091119;margin:16px 0}input[type=range]{width:100%;padding:0;accent-color:#66e8cb;margin:12px 0 22px}input[type=number]{width:100px}label{font-size:14px}hr{border:0;border-top:1px solid #2a3844;margin:20px 0}.bar{height:6px;background:#293946;margin:9px 0 16px;border-radius:4px;overflow:hidden}.bar div{height:100%;background:#76a9ff} [hidden]{display:none!important}a{font-size:13px}#memo{white-space:pre-line} @media(max-width:850px){section{grid-template-columns:1fr}article,aside{padding:14px}}
+#live section{grid-template-columns:minmax(0,2fr) minmax(270px,1fr)}
+#live article,#live aside{overflow-wrap:anywhere}
+#report table{width:100%;text-align:right;font:14px monospace;border-spacing:0 10px}
+#report th{color:#99b2cb}#report td{border-bottom:1px solid #284151;padding:4px}
+@media(max-width:850px){#live section{grid-template-columns:1fr}}
 </style>
 <header><strong><i>◩</i> PARALLAX</strong><nav><button id="lab" class="active">Association lab</button><button id="cam">Camera baseline</button></nav><small>JAWAD HILLANI / CV 01</small></header>
 <main>
@@ -29,11 +34,14 @@
 <p>Parallel cameras · 1.2 m apart · 1,000 px focal length · 1 px image noise. All heads visible in both views. Noise weighting uses the simulated noise level.</p>
 </aside></section></div>
 <div id="live" hidden><small>02 / LOCAL WEBCAM</small><h1>How far is a frontal face?</h1>
-<p>Frontal face baseline · Frames stay on this computer. The detector needs a frontal face and may miss profiles or occlusions.</p>
+<p>Frontal face baseline · Frames stay on this computer. Face the camera and move closer. The multiplier compares depth with your first detection. Capture a measured scale for metres.</p>
 <section><article><div class="row"><button id="start">Start camera</button><button id="stop">Stop</button><small id="status">OFFLINE</small></div>
-<p id="info" role="status"></p><video hidden muted playsinline></video><canvas id="feed" width="800" height="450"></canvas></article>
+<p id="info" role="status"></p><video hidden muted playsinline></video><canvas id="feed" width="800" height="450"></canvas>
+<hr><div class="row"><h3>Scale stress test</h3><button id="sweep">Test current frame</button></div>
+<p>Shrink one frame in eight steps and detect again. Half the image scale should double estimated depth. This tests the detector under resizing, without measuring real distance.</p>
+<div id="report" aria-live="polite"></div></article>
 <aside><h3>One-point scale estimate</h3><p>Keep one face in view. Measure from the lens to your face, enter the depth and capture the scale. Keep zoom and camera fixed.</p>
 <label>Measured depth (m)<input id="meters" type="number" step=".1" value="1" min=".1"></label><br>
 <button id="cal">Capture scale</button><p id="scale"></p>
 <hr><p>Move to a new measured depth, update the field and record a test. Scale is specific to this face and camera.</p><button id="record">Record test</button><p id="memo"></p></aside></section></div>
-</main><script src="engine.js"></script><script src="app.js?v=2"></script></html>
+</main><script src="engine.js"></script><script src="vendor/jsfeat-min.js"></script><script src="vendor/frontalface.js"></script><script src="vision.js"></script><script src="app.js?v=3"></script></html>

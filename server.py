@@ -20,6 +20,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         files = {'/': ('index.html', 'text/html'), '/engine.js': ('engine.js','text/javascript'),
                  '/app.js': ('app.js','text/javascript'), '/results.csv': ('results.csv','text/csv')}
+        for asset in ['vision.js','vendor/jsfeat-min.js','vendor/frontalface.js']:
+            files['/'+asset] = (asset,'text/javascript')
         if self.path.split('?')[0] not in files:
             return self.send_error(404)
         name, kind = files[self.path.split('?')[0]]

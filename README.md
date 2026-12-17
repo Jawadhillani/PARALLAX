@@ -32,7 +32,9 @@ Run `node benchmark.js > results.csv` with Node 24. This checks assignment, perm
 
 ## Webcam options
 
-[Open the live demo](https://jawadhillani.github.io/PARALLAX/), select **Camera baseline**, then **Start camera** and allow access. The browser downloads MediaPipe from jsDelivr and BlazeFace from Google. Frames stay in the browser. The Python version below uses OpenCV instead. Recalibrate when switching detectors because their box sizes differ.
+[Open the live demo](https://jawadhillani.github.io/PARALLAX/), select **Camera baseline**, then **Start camera** and allow access. The bundled [jsfeat](https://github.com/inspirit/jsfeat) 0.0.8 Haar cascade runs on the CPU. Frames stay in the browser. The library and frontal-face classifier are in vendor/ with the [MIT license](vendor/LICENSE). The Python server also exposes the older OpenCV endpoint for separate testing.
+
+**Test current frame** reruns detection at eight image scales on a gray background. A detection counts when its center is within 40% of the expected scaled box width from the transformed center. The depth ratio is the original box width divided by the detected width. Relative error compares that ratio with the inverse resize factor. The average includes the reference frame and excludes misses. These correlated samples diagnose scale sensitivity only. They cannot establish real-world depth accuracy.
 
 ## Start the local webcam demo
 
@@ -51,7 +53,7 @@ Open [localhost](http://127.0.0.1:8765), choose **Camera baseline** and click **
 
 Use a consenting participant and fixed zoom. Capture the scale at a measured 1 m, then record separate tests at 1.5, 2 and 3 m if space permits. Measure along the optical axis. Keep the participant centered. Repeat with head turns and separately log misses. The displayed mean absolute error covers recorded detections only. Results are in memory.
 
-The OpenCV frontal-face cascade estimates depth as reference depth × reference box width / current box width. A one-point scale conflates focal length and face size. It cannot establish accuracy on unseen people. Frames are processed on loopback and never saved by the app.
+The webcam demo estimates depth as reference depth × reference box width / current box width. A one-point scale conflates focal length and face size. It cannot establish accuracy on unseen people. Frames are processed in the browser and never saved by the app.
 
 ## Next experiment
 

@@ -47,9 +47,9 @@ render();
 const video=document.querySelector('video'), feed=$('feed'), g=feed.getContext('2d'), raw=document.createElement('canvas');
 let epoch=0,width=0,scale=0,errors=[];
 function stop(){
-  epoch++;video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null;
+  currentBox=null;reference=0;epoch++;video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null;
   $('start').disabled=false;$('status').textContent='OFFLINE';width=scale=0;
-  $('scale').textContent='';g.clearRect(0,0,feed.width,feed.height);
+  $('info').textContent='';$('scale').textContent='';g.clearRect(0,0,feed.width,feed.height);
 }
 for(const id of ['lab','cam'])$(id).onclick=()=>{
   const live=id==='cam';$('sim').hidden=live;$('live').hidden=!live;
@@ -57,27 +57,17 @@ for(const id of ['lab','cam'])$(id).onclick=()=>{
   if(!live)stop();
 };
 $('stop').onclick=stop;window.addEventListener('pagehide',stop);
-const local=location.hostname==='127.0.0.1' && location.port==='8765';
-let detector;
-async function loadDetector(){
-  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
-  const {FaceDetector,FilesetResolver}=await import(base+'/vision_bundle.mjs');
-  return FaceDetector.createFromOptions(await FilesetResolver.forVisionTasks(base+'/wasm'),{
-    baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},
-    runningMode:'IMAGE'
-  });
-}
-async function detect(){
-  if(local){
-    const blob=await new Promise(resolve=>raw.toBlob(resolve,'image/jpeg',.85));
-    const response=await fetch('/detect',{method:'POST',body:blob});
-    if(!response.ok)throw Error('Local detector unavailable');
-    return response.json();
-  }
-  return detector.detect(raw).detections.map(({boundingBox:b})=>
-    [b.originX,b.originY,Math.round(b.width),b.height]);
-}
+let currentBox=null,reference=0;
+$('sweep').onclick=()=>{
+  if(!currentBox)return $('report').textContent='Start the camera and keep one frontal face in view.';
+  const rows=sweep(raw,currentBox);
+  const hits=rows.filter(r=>r[2]!==null);
+  const mae=hits.length? (hits.reduce((acc,r)=>acc+Math.abs(r[3]),0)/hits.length).toFixed(1)+'% mean absolute relative error':'No valid estimates';
+  $('report').innerHTML='<b>'+hits.length+'/8 detected · '+mae+'</b><table><tr><th>Scale</th><th>Expected</th><th>Estimated</th><th>Error</th></tr>'+
+    rows.map(([s,target,pred,error])=>'<tr><td>'+Math.round(s*100)+'%</td><td>'+target.toFixed(2)+'×</td><td>'+(pred?pred.toFixed(2)+'×':'Miss')+'</td><td>'+(pred?error.toFixed(1)+'%':'—')+'</td></tr>').join('')+'</table>';
+};
 $('start').onclick=async()=>{
+  $('memo').textContent=$('report').textContent='';
   const token=++epoch;
   $('start').disabled=true;
   $('status').textContent='Requesting camera…';
@@ -91,39 +81,26 @@ $('start').onclick=async()=>{
     if(token!==epoch)return;
     $('info').textContent='';
     raw.width=feed.width=800;raw.height=feed.height=Math.round(800*video.videoHeight/video.videoWidth);
-    let ready=local||!!detector, failed=false;
-    $('status').textContent='Live · loading detector…';
-    function preview(){
-      if(token!==epoch||ready)return;
-      g.drawImage(video,0,0,800,feed.height);
-      requestAnimationFrame(preview);
-    }
-    preview();
-    if(!ready)detector=await loadDetector();
-    ready=true;
     while(token===epoch){
       const t=performance.now();
       raw.getContext('2d').drawImage(video,0,0,800,raw.height);
-      let boxes=[];
-      if(!failed){
-        try{boxes=await detect()}catch{failed=true}
-      }
-      if(token!==epoch)return;
+      const boxes=faces(raw);
+      currentBox=boxes.length===1?boxes[0]:null;
+      if(currentBox&&!reference)reference=currentBox[2];
       g.drawImage(raw,0,0);g.strokeStyle=g.fillStyle='#64ffdb';g.lineWidth=2;g.font='bold 20px monospace';
       width=boxes.length===1?boxes[0][2]:0;
       for(const [x,y,w,h] of boxes){
-        g.strokeRect(x,y,w,h);g.fillText(scale?(scale/w).toFixed(2)+' m':w+' px',x,Math.max(22,y-6));
+        g.strokeRect(x,y,w,h);
+        const label=scale?(scale/w).toFixed(2)+' m':w+' px'+(currentBox?' · '+(reference/w).toFixed(2)+'× depth':'');
+        const left=Math.max(0,Math.min(x,800-g.measureText(label).width-16)),top=Math.max(0,y-33);
+        g.fillStyle='#64ffdb';g.fillRect(left,top,g.measureText(label).width+16,32);
+        g.fillStyle='#081a23';g.fillText(label,left+8,top+23);
       }
-      $('status').textContent=failed?'Preview only · restart to retry detection':boxes.length+' faces · '+Math.round(performance.now()-t)+' ms / frame';
+      $('status').textContent=(!boxes.length?'No face · move closer':boxes.length===1?'1 face':boxes.length+' faces')+' · '+Math.round(performance.now()-t)+' ms / frame';
       await new Promise(requestAnimationFrame);
     }
   }catch(e){
     if(token!==epoch)return;
-    if(video.srcObject && !video.paused){
-      $('status').textContent='Preview only';
-      $('info').textContent='Detector download failed. Check your connection, then stop and restart.';
-      return;
-    }
     stop();
     $('info').textContent=({
       NotAllowedError:'Allow camera access in site settings and in System Settings → Privacy & Security → Camera, then retry.',
